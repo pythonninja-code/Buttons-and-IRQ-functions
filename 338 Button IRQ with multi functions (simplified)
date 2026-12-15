@@ -1,0 +1,59 @@
+#Button IRQ interrupt, multiple functions#
+from machine import Pin
+import time
+from neopixel import Neopixel
+import random
+#button variable
+button = Pin(15, Pin.IN, Pin.PULL_UP)
+clicks = 0
+stop_loop = False
+#LED variables
+numpix = 10 # change this value to match the number of pixels in your LED strip
+strip = Neopixel(numpix, 0, 16, "GRB")
+#colour variables
+red = (255, 0, 0)
+green = (0, 255, 0)
+blue = (0, 0, 255)
+white = (204, 255, 255)
+blank = (0,0,0)
+
+strip.brightness(25)
+#---------------commands---------------#
+def funct1():
+    global stop_loop
+    while stop_loop == False: # will loop till stop_loop is set to True
+        strip.fill(red)
+        strip.show()
+        if button.value() == 0:  # Check for button press
+            print("button pressed funct1")
+            time.sleep(0.2)
+            stop_loop = True #if button pressed, stop_loop set to True, which breaks out of the while loop
+               
+def funct2():
+    global stop_loop 
+    while stop_loop == False: # will loop till stop_loop is set to True
+        strip.fill(green)
+        strip.show()
+        if button.value() == 0:  # Check for button press
+            print("button pressed funct2") 
+            time.sleep(0.2)
+            stop_loop = True 
+
+def pir_interrupt(pin):
+    global clicks, stop_loop
+    stop_loop = False # resets stop_loop to False so while loop will run in Funct1()
+    clicks = clicks + 1
+    print(clicks)
+    if clicks == 1:
+        funct1()
+    elif clicks == 2:
+        funct2()
+    else:
+        clicks = 0
+
+#IRQ Interupt code. This listens for the button press.
+button.irq(trigger = (Pin.IRQ_FALLING), handler = pir_interrupt)
+
+#colour on start up
+strip.fill(blue)
+strip.show()
