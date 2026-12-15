@@ -6,7 +6,7 @@ from machine import Pin
 import time
 from neopixel import Neopixel
 
-numpix = 50
+numpix = 10
 strip = Neopixel(numpix, 0, 28, "GRB")
 red = (255, 0, 0)
 blank = (0,0,0)
